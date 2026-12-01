@@ -1,11 +1,25 @@
-# atto-lsp.rs
+# Launch the existing Atto language server
 
-Shared Atto language server for editor diagnostics, navigation and code intelligence.
+Provide a standalone executable for editors expecting an atto-lsp command. Forward standard input and output to the canonical server in atto-cli, preserving the child exit code.
 
-## First milestone
+## Input
 
-Use index-backed definition lookup and incremental diagnostics in an editor session.
+Run `atto-lsp` with `atto` on PATH or pass `--atto PATH`. Add `--print-command` to preview the exact argument list.
 
-## Status
+## Run
 
-This repository currently documents the proposed scope.
+```sh
+cargo run --locked -- --print-command
+```
+
+Expected stdout:
+
+```text
+atto lsp --stdio
+```
+
+Run the tests with `cargo test --locked`.
+
+## Current scope
+
+This repo provides a launcher for the existing language server. The protocol and language features are owned by atto-cli.
