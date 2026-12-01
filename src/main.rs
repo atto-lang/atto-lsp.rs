@@ -11,7 +11,7 @@ fn parse(args: &[OsString]) -> Result<(OsString, bool), &'static str> {
             program = Some(
                 remaining
                     .next()
-                    .filter(|p| !p.is_empty())
+                    .filter(|p| !p.is_empty() && *p != "--atto" && *p != "--print-command")
                     .ok_or("missing Atto CLI path")?
                     .clone(),
             );
@@ -35,6 +35,18 @@ fn main() -> ExitCode {
     if preview {
         println!("{} lsp --stdio", program.to_string_lossy());
         return ExitCode::SUCCESS;
+    }
+    if std::fs::canonicalize(&program)
+        .ok()
+        .is_some_and(|candidate| {
+            std::env::current_exe()
+                .ok()
+                .and_then(|p| p.canonicalize().ok())
+                .is_some_and(|launcher| candidate == launcher)
+        })
+    {
+        eprintln!("Atto CLI path refers to this launcher");
+        return ExitCode::from(2);
     }
     match Command::new(program).args(["lsp", "--stdio"]).status() {
         Ok(status) => ExitCode::from(
